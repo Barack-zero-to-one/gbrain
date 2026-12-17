@@ -155,7 +155,6 @@ const SELF_HELP_WITHOUT_ENGINE: Record<string, true | (() => Promise<(engine: ne
   loops: async () => (await import('../commands/loops.ts')).runLoops as never,
   household: async () => (await import('../commands/household.ts')).runHousehold as never,
   beliefs: async () => (await import('../commands/beliefs.ts')).runBeliefs as never,
-  why: async () => (await import('../commands/why.ts')).runWhy as never,
   'edge-proposals': async () => (await import('../commands/edge-proposals.ts')).runEdgeProposals as never,
   'memory-proposals': async () => (await import('../commands/memory-proposals.ts')).runMemoryProposals as never,
   policy: async () => (await import('../commands/policy.ts')).runPolicy as never, // usage prints before the engine
@@ -1624,6 +1623,7 @@ export function formatResult(
     }
     case 'find_pages': return formatFindPages(result);
     case 'at_risk': return `${(result as { text?: string }).text ?? ''}\n`;
+    case 'served_memory': return require('../core/served/render.ts').renderWhy(result) + '\n';
     case 'learned_keep':
     case 'learned_undo': return require('../core/learning/decide.ts').formatDecisions(result);
     case 'learned': return (result as { stats?: unknown }).stats ? require('../core/learning/stats.ts').formatLearnedStats((result as { stats: unknown }).stats) : require('../core/learning/read.ts').formatLearned(result);

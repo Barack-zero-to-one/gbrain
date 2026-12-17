@@ -465,8 +465,6 @@ export const CLI_COMMANDS: readonly CliCommandRecord[] = [  // Pre-connect: disp
   // #5575: memory trust. Observational startup: `trust backfill --dry-run` runs with no migrations and no writes.
   // W1 belief ledger coverage: enable, disable, status, reconcile, backfill (docs/designs/BELIEF_LEDGER.md section 7).
   { name: 'beliefs', phase: 'post-connect', thinClient: 'route-then-refuse', selfHelp: true, json: 'document', routes_source: true, load: () => import('./commands/beliefs.ts') },
-  // gbrain why: the served-memory ledger (core/served/) read back against the brain; local ledger, so a thin client refuses.
-  { name: 'why', phase: 'post-connect', thinClient: 'refuse', selfHelp: true, json: 'document', read_only: true, load: () => import('./commands/why.ts') },
   // CLI_ONLY: guest notes (GBRA-504): sets up a database-only guest source; trusted local CLI only. selfHelp: a router
   // (init, promote, grant-owner-clients); its usage prints before any engine is opened.
   { name: 'guests', phase: 'post-connect', thinClient: 'refuse', selfHelp: true, load: () => import('./commands/guests.ts') },

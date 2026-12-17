@@ -11,8 +11,6 @@ export const EQUALS_READERS: Readonly<Record<string, readonly string[]>> = {
   'beliefs changes': ['--since'],
   // beliefs-replay-purges.ts:14 flag() reads --x v and --x=v.
   'beliefs replay-purges': ['--archived-at', '--purge-mirror', '--from-url-env'],
-  // why.ts flagValue() reads --x v and --x=v.
-  why: ['--session', '--since'],
   // core/consent.ts:126 via consentGateOrExit (book-mirror.ts:431, args :440, effects paid); book-mirror reads no --max-* itself.
   'book-mirror': ['--max-usd', '--max-cost'],
   // cli/commands/bundled-skill.ts:51 reads --asset <p> and --asset=<p>, and refuses an empty value itself.

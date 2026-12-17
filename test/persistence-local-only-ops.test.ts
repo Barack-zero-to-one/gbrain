@@ -29,9 +29,9 @@ import { withEnv } from './helpers/with-env.ts';
 
 const LOCAL_ONLY_IPC = ['get_skill_retention', 'import_skill_proposal', 'prune_skill_revisions', 'retain_skill_revision'];
 
-test('the localOnly operations on persistence IPC are the four skill-admin ops, takes_remove, takes_rebuild and the provider-served transcript read', () => {
+test('the localOnly operations on persistence IPC are the four skill-admin ops, takes_remove, takes_rebuild, the provider-served transcript read and served_memory', () => {
   const ipc = new Set<string>(PERSISTENCE_IPC_OPERATIONS);
-  expect(operations.filter(op => op.localOnly && ipc.has(op.name)).map(op => op.name).sort()).toEqual([...LOCAL_ONLY_IPC, 'takes_remove', 'takes_rebuild', 'get_recent_transcripts'].sort());
+  expect(operations.filter(op => op.localOnly && ipc.has(op.name)).map(op => op.name).sort()).toEqual([...LOCAL_ONLY_IPC, 'takes_remove', 'takes_rebuild', 'get_recent_transcripts', 'served_memory'].sort());
 });
 
 describe('localOnly skill administration through a resident owner', () => {
@@ -79,6 +79,14 @@ describe('localOnly skill administration through a resident owner', () => {
     expect(result.output).not.toContain('unknown_tool');
     expect(result.code).toBe(0);
     expect(JSON.parse(result.stdout)).toMatchObject({ source_id: 'default' });
+  }, 60_000);
+
+  test('gbrain why reads the served-memory ledger through the live owner instead of pglite_busy', async () => {
+    const result = await cli(['why', '--all', '--json']);
+    expect(result.output).not.toContain('pglite_busy');
+    expect(result.output).not.toContain('nknown tool');
+    expect(result.code).toBe(0);
+    expect(JSON.parse(result.stdout)).toMatchObject({ schema_version: 1, calls: 0, items: [], stale: 0 });
   }, 60_000);
 
   for (const [operation, params] of [

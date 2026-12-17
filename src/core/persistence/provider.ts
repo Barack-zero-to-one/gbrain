@@ -28,7 +28,7 @@ const localWritersFix: Action = { argv: ['gbrain', 'auth', 'local-writer', 'list
  * owner: dispatched with the `stdio` locality marker so the localOnly
  * backstop admits them; remote principals never get it.
  */
-const LOCAL_CLI_LOCAL_ONLY_OPS = new Set(['takes_remove', 'takes_rebuild']);
+const LOCAL_CLI_LOCAL_ONLY_OPS = new Set(['takes_remove', 'takes_rebuild', 'served_memory']);
 
 /**
  * The persistence socket a serve process offers, or none when the engine has no persistence journal. The provider

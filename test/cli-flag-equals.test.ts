@@ -292,7 +292,6 @@ describe('#7619 split rules', () => {
       'src/commands/beliefs-replay-purges.ts': ['beliefs replay-purges'],
       'src/commands/beliefs.ts': ['beliefs', 'beliefs changes'],
       'src/commands/capture.ts': ['capture'],
-      'src/commands/why.ts': ['why'],
       'src/commands/check-resolvable.ts': ['check-resolvable', 'doctor'],
       'src/commands/code-scope.ts': ['code-callees', 'code-callers', 'code-def', 'code-refs'],
       'src/commands/compile-context.ts': ['compile-context'], // *

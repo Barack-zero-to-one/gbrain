@@ -124,7 +124,6 @@ const JSON_ROWS: Record<string, JsonRow> = {
   trust: { ok: ['trust', 'backfill', '--dry-run', '--json'], fail: ['trust', 'explain', 'f999999', '--json'], failOnBrain: true },
   // W1 belief ledger: status is read-only; an unknown source is an invalid_params envelope.
   beliefs: { ok: ['beliefs', 'status', '--source', 'notes', '--json'], fail: ['beliefs', 'status', '--source', 'no-such-source', '--json'], failOnBrain: true },
-  why: { ok: ['why', '--json'], fail: ['why', '--since', 'not-a-date', '--json'], failOnBrain: true },
   // Lane 3 P1: the owner's profile on a fresh keyless brain; a budget that is not a positive whole number is an invalid_params envelope.
   profile: { ok: ['profile', '--json'], fail: ['profile', '--json', '--budget-tokens', '0'], failOnBrain: true },
   // GBRA-151: the bundle is read-only and bounded; a budget that is not a positive number is an invalid_params envelope.

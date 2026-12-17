@@ -17,7 +17,7 @@ import { __resetBackupRefreshForTests } from '../src/core/backup/coverage.ts';
 import { __resetFactsDrainNoticesForTests } from '../src/core/facts/drain.ts';
 import { __setServedLedgerPathForTests, servedItems, servedLedgerIdle } from '../src/core/served/ledger.ts';
 import { whyReport } from '../src/core/served/report.ts';
-import { renderWhy } from '../src/commands/why.ts';
+import { renderWhy } from '../src/core/served/render.ts';
 import { installTripwire, type Tripwire } from './helpers/ai-tripwire.ts';
 import { withEnv } from './helpers/with-env.ts';
 
@@ -187,3 +187,37 @@ describe('servedItems reads ids from every memory verb result', () => {
   });
 });
 
+
+describe('served_memory: the agent asks gbrain why itself', () => {
+  test('the agent reads its own session: the replaced fact comes back superseded with its world replacement', async () => {
+    const stripe = await remember('Acme Example pays its suppliers with Stripe.');
+    await call('recall', { entity: 'companies/acme-example' }, { sessionId: 's1' });
+    await remember('Acme Example moved its supplier payments to Adyen.', { replaces: stripe, visibility: 'world' });
+    const r = await call('served_memory', {}, { sessionId: 's1' });
+    expect(r.isError).toBe(false);
+    expect(r.json.schema_version).toBe(1);
+    const item = r.json.items.find((i: any) => i.id === stripe);
+    expect(item).toMatchObject({ status: 'superseded', replaced_by: { text: 'Acme Example moved its supplier payments to Adyen.' } });
+  });
+
+  test('a private replacement shows only its id to the agent', async () => {
+    const old = await remember('Acme Example banks with First Example Bank.');
+    await call('recall', { entity: 'companies/acme-example' }, { sessionId: 's2' });
+    const priv = await remember('Acme Example is negotiating with Second Example Bank.', { replaces: old });
+    await engine.executeRaw(`UPDATE facts SET visibility = 'private' WHERE id = $1`, [Number(priv)]);
+    const r = await call('served_memory', {}, { sessionId: 's2' });
+    const item = r.json.items.find((i: any) => i.id === old);
+    expect(item.status).toBe('superseded');
+    expect(item.replaced_by).toEqual({ id: priv });
+    expect(JSON.stringify(r.json)).not.toContain('Second Example Bank');
+  });
+
+  test('a member and an http caller are refused', async () => {
+    await remember('Acme Example has twelve staff.');
+    await call('recall', { entity: 'companies/acme-example' }, { sessionId: 's3' });
+    const member = await call('served_memory', {}, { sessionId: 's3', stdioMember: 'bob-example' });
+    expect(member.isError).toBe(true);
+    const http = await call('served_memory', {}, { transport: 'http', sessionId: 's3' });
+    expect(http.isError).toBe(true);
+  });
+});

@@ -189,7 +189,7 @@ user turn, wrap the injected block in `<gbrain_recall>...</gbrain_recall>` so
 
 ## Why did my agent say that? (`gbrain why`)
 
-**Say to your agent:** *"Why did you say that? Check gbrain why for this session."*
+**Say to your agent:** *"Why did you say that? Check what gbrain gave you this session."*
 
 Every `recall`, `entity`, `context_pack` and `delta` your own agent makes over
 MCP stdio, and every session-start pack and per-prompt context the hooks
@@ -206,7 +206,10 @@ gbrain why --since 2h
 #       now: fact 57: Acme Example moved its supplier payments to Adyen.
 ```
 
-`--session <id>` keeps one agent session, `--all` the whole ledger, `--json`
+`--session-id <id>` keeps one agent session, `--all` the whole ledger, `--json`
 gives the machine-readable report. Hook deliveries show as `session_start` and
-`prompt`. On a PGLite brain, stop `gbrain serve` first: like other CLI reads,
-`gbrain why` opens the database itself.
+`prompt`. On a PGLite brain the report runs through your live `gbrain serve`.
+Your own agent can ask the same question itself with the `served_memory` MCP
+tool, which defaults to its own session and shows a replacing fact's text only
+when that fact is world-visible; members, audiences and HTTP callers cannot
+call it.

@@ -121,6 +121,7 @@ const OP_AREAS: Record<string, string> = {
   household_due: 'household', at_risk: 'household', household_add: 'household', household_mark: 'household', household_replace: 'household',
   correct: 'correct', // C2 standing rules (ops/correct.ts)
   learned: 'insights', learned_keep: 'insights', learned_undo: 'insights', // nightly learning ledger (ops/learned.ts)
+  served_memory: 'memory-verbs', // gbrain why: what an agent was served and whether it still holds (ops/why.ts)
   questions_pin: 'questions', questions_list: 'questions', questions_status: 'questions', questions_refresh: 'questions', questions_unpin: 'questions', // C4
   // insight / signal reads
   get_recent_salience: 'insights', find_anomalies: 'insights',

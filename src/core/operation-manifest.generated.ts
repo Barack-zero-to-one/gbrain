@@ -9990,6 +9990,38 @@ export const OPERATION_MANIFEST: OperationMeta[] = [
     "destructive": true
   },
   {
+    "name": "served_memory",
+    "mutating": false,
+    "idempotent": true,
+    "localOnly": true,
+    "outputRedaction": "retrieval",
+    "description": "Why you believe something: the facts and pages gbrain gave you (recall, entity, context_pack, delta, and the session-start and per-prompt context the hooks injected) and whether each still holds: current, superseded (with the fact that replaced it), forgotten, expired or missing. Items that no longer hold come first. Call it when the user asks why you said something, or before acting on a remembered fact that may have changed. Defaults to your own session.",
+    "params": {
+      "session_id": {
+        "type": "string",
+        "description": "The agent session to report (default: this connection's own session)."
+      },
+      "since": {
+        "type": "string",
+        "description": "Only what was served since then: an age (30m, 6h, 7d) or an ISO date. Default 24h when no session is named."
+      },
+      "all": {
+        "type": "boolean",
+        "description": "Everything in the ledger (local CLI)."
+      }
+    },
+    "scope": "read",
+    "annotations": {
+      "readOnlyHint": true
+    },
+    "cliHints": {
+      "name": "why"
+    },
+    "area": "memory-verbs",
+    "effect": "read",
+    "destructive": false
+  },
+  {
     "name": "onboarding_status",
     "mutating": false,
     "idempotent": true,

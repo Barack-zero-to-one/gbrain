@@ -122,6 +122,7 @@ import { skilloptOperations } from './ops/skillopt.ts';
 import { loopsOperations } from './ops/loops.ts';
 import { householdOperations } from './ops/household.ts';
 import { learnedOperations } from './ops/learned.ts';
+import { whyOperations } from './ops/why.ts';
 import { onboardingOperations } from './ops/onboarding.ts';
 import { proposeOperations } from './ops/propose.ts';
 import { questionsOperations } from './ops/questions.ts';
@@ -249,7 +250,7 @@ export const operations: Operation[] = [
   // v0.41.18.0 run_onboard + v0.41.20.0 run_skillopt — ops/skillopt.ts
   ...skilloptOperations,
   // v0.47: open-loop engine (who is waiting on you) — ops/loops.ts
-  ...loopsOperations, ...householdOperations, ...questionsOperations, ...noticesOperations, ...learnedOperations, // + agent contract v1 A6 mute_notice — ops/notices.ts; nightly learning — ops/learned.ts
+  ...loopsOperations, ...householdOperations, ...questionsOperations, ...noticesOperations, ...learnedOperations, ...whyOperations, // + agent contract v1 A6 mute_notice — ops/notices.ts; nightly learning — ops/learned.ts
   ...onboardingOperations, ...proposeOperations, // onboarding PR 2: first-session suggestion status and stop — ops/onboarding.ts; lane 5 O2 job proposals — ops/propose.ts
 ];
 

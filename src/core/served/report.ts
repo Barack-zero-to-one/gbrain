@@ -18,7 +18,7 @@ export interface WhyItem {
   slug?: string;
   status: FactStatus | PageStatus;
   text?: string;
-  replaced_by?: { id: string; text: string };
+  replaced_by?: { id: string; text?: string };
   times_served: number;
   first_served: string;
   last_served: string;
@@ -40,7 +40,8 @@ function tally(map: Map<string, Seen>, key: string, e: ServedEvent): void {
 
 const past = (v: unknown): boolean => v !== null && v !== undefined && Date.parse(String(v instanceof Date ? v.toISOString() : v)) <= Date.now();
 
-export async function whyReport(engine: BrainEngine, opts: { sessionId?: string; sinceMs?: number }): Promise<WhyReport> {
+/** `worldOnly` (an agent asking): a replacing fact's text is shown only when that fact is world-visible, else its id alone. */
+export async function whyReport(engine: BrainEngine, opts: { sessionId?: string; sinceMs?: number; worldOnly?: boolean }): Promise<WhyReport> {
   const events = await readServed(opts);
   const facts = new Map<string, Seen>();
   const pages = new Map<string, Seen>();
@@ -50,8 +51,8 @@ export async function whyReport(engine: BrainEngine, opts: { sessionId?: string;
   }
 
   const numeric = [...facts.keys()].filter(id => /^\d{1,18}$/.test(id));
-  const factRows = numeric.length === 0 ? [] : await engine.executeRaw<{ id: string; fact: string; expired_at: unknown; valid_until: unknown; superseded_by: string | null; new_fact: string | null }>(
-    `SELECT f.id::text AS id, f.fact, f.expired_at, f.valid_until, f.superseded_by::text AS superseded_by, n.fact AS new_fact
+  const factRows = numeric.length === 0 ? [] : await engine.executeRaw<{ id: string; fact: string; expired_at: unknown; valid_until: unknown; superseded_by: string | null; new_fact: string | null; new_visibility: string | null }>(
+    `SELECT f.id::text AS id, f.fact, f.expired_at, f.valid_until, f.superseded_by::text AS superseded_by, n.fact AS new_fact, n.visibility AS new_visibility
        FROM facts f LEFT JOIN facts n ON n.id = f.superseded_by
       WHERE f.id = ANY($1::bigint[])`, [numeric]);
   const byId = new Map(factRows.map(r => [String(r.id), r]));
@@ -74,7 +75,8 @@ export async function whyReport(engine: BrainEngine, opts: { sessionId?: string;
     else if (past(row.valid_until)) status = 'expired';
     items.push({
       kind: 'fact', id, status, ...(row ? { text: row.fact } : {}),
-      ...(row?.superseded_by ? { replaced_by: { id: String(row.superseded_by), text: row.new_fact ?? '' } } : {}),
+      ...(row?.superseded_by ? { replaced_by: { id: String(row.superseded_by),
+        ...(!opts.worldOnly || row.new_visibility === 'world' ? { text: row.new_fact ?? '' } : {}) } } : {}),
       ...seenFields(s),
     });
   }

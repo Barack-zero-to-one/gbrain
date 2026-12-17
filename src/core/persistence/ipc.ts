@@ -32,6 +32,7 @@ export const PERSISTENCE_IPC_OPERATIONS = [
   'retain_skill_revision', 'import_skill_proposal',
   'add_tag', 'remove_tag', 'add_timeline_entry', 'add_link', 'remove_link', 'takes_add', 'takes_update', 'takes_supersede', 'takes_resolve', 'takes_remove', 'takes_rebuild',
   'purge_fact', 'list_page_purges', 'unpurge_page',
+  'served_memory', // gbrain why: read through the live owner, never beside it
 ] as const;
 /**
  * G8: the reads an owner answers for its trusted local CLI since G8. Capabilities list them in `read_extensions`, never in
@@ -40,6 +41,7 @@ export const PERSISTENCE_IPC_OPERATIONS = [
 export const PERSISTENCE_IPC_READ_EXTENSIONS: readonly PersistenceIpcOperation[] = [
   'find_pages', 'list_pages', 'search', 'query', 'search_exact', 'get_tags', 'get_links', 'get_backlinks', 'get_timeline',
   'get_versions', 'traverse_graph', 'whois', 'entity', 'recall', 'open_loops', 'known_names', 'get_stats', 'find_conflicts', 'entity_timeline',
+  'served_memory',
 ];
 /**
  * Owner-only operations the resident owner runs for its verified local CLI
