@@ -2388,6 +2388,13 @@
         "thinClient": "none",
         "thinClientRoutedSubcommands": []
       },
+      "why": {
+        "hasSwitchCase": true,
+        "phase": "post-connect",
+        "preConnectRules": [],
+        "thinClient": "refuse",
+        "thinClientRoutedSubcommands": []
+      },
       "works": {
         "hasSwitchCase": true,
         "phase": "post-connect",

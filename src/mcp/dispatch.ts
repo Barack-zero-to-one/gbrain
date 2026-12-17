@@ -36,7 +36,7 @@ import { cliOnlyRefusal, isCallable } from '../core/ops/callable.ts';
 import { hostFix, scopeDeniedError } from '../core/ops/op-fix.ts';
 import { mutedNoticeCodes, processNoticeLedger, __resetProcessNoticeLedgerForTests, type NoticeLedger, type NoticeAudience } from '../core/notice-ledger.ts';
 import { applySessionAdvisoryDedup, attachAdvisoryCallSidecar, type SessionAdvisoryDedup } from '../core/persistence/page-advisories.ts';
-import { logVerbUsage, recordsFiring, type RecordsFiring } from '../core/verbs/usage-log.ts';
+import { logVerbUsage, recordsFiring, type RecordsFiring } from '../core/verbs/usage-log.ts'; import { recordServed } from '../core/served/ledger.ts';
 import { searchCountLine } from '../core/search/keyword-paging.ts';
 import { pageCapLine } from '../core/search/remote-page-cap.ts';
 import { dateLabelLine } from '../core/search/date-labels.ts';
@@ -1434,6 +1434,7 @@ async function dispatchResolvedCall(
         ...(name === 'remember' && typeof r?.status === 'string' ? { remember_status: r.status } : {}),
         ...((name === 'entity' || name === 'context_pack') && recordsFiring(result) ? { records_firing: recordsFiring(result)! } : {}),
       });
+      recordServed(name, result, { ...opts, sessionId: ctx.sessionId, sourceId: ctx.sourceId }); // gbrain why: what the owner's agent was served (ids only)
     }
     // D8: model-visible loudness for empty retrievals. The body stays a bare
     // array (D3 — deployed thin-clients parse content[0] only); the diagnosis

@@ -104,7 +104,8 @@
         "secrets",
         "trust",
         "value",
-        "watch"
+        "watch",
+        "why"
       ],
       "selfHelpNotInCliOnly": [],
       "selfHelpWithoutEngineNotInSelfHelp": [],
@@ -272,6 +273,7 @@
         "wakeshift",
         "watch",
         "whoknows",
+        "why",
         "works"
       ],
       "CLI_ONLY_SELF_HELP": [
@@ -400,6 +402,7 @@
         "wakeshift",
         "watch",
         "whoknows",
+        "why",
         "works"
       ],
       "SELF_HELP_WITHOUT_ENGINE": [
@@ -458,6 +461,7 @@
         "wakeshift",
         "watch",
         "whoknows",
+        "why",
         "works"
       ],
       "STARTUP_HOOK_SKIP_COMMANDS": [
@@ -538,6 +542,7 @@
         "value",
         "wakeshift",
         "watch",
+        "why",
         "works"
       ],
       "THIN_CLIENT_REFUSE_HINTS": [

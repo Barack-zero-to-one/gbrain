@@ -294,6 +294,9 @@
       "whoknows": [
         "./commands/whoknows.ts"
       ],
+      "why": [
+        "./commands/why.ts"
+      ],
       "works": [
         "./commands/works.ts"
       ]

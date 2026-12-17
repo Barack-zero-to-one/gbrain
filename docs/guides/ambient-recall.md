@@ -186,3 +186,25 @@ user turn, wrap the injected block in `<gbrain_recall>...</gbrain_recall>` so
 ...context_pack text...
 </gbrain_recall>
 ```
+
+## Why did my agent say that? (`gbrain why`)
+
+**Say to your agent:** *"Why did you say that? Check gbrain why for this session."*
+
+Every `recall`, `entity`, `context_pack` and `delta` your own agent makes over
+MCP stdio adds one line to a local, owner-only ledger
+(`integrations/memory-verbs/served.jsonl` under your gbrain home): the verb,
+the session id, and the fact ids and page slugs it returned, never their text.
+`gbrain why` reads it back against the brain and lists first what no longer
+holds:
+
+```bash
+gbrain why --since 2h
+# 1 of the 3 items your agent was given is no longer true or no longer exists.
+#   [SUPERSEDED] fact 41: Acme Example pays its suppliers with Stripe.
+#       now: fact 57: Acme Example moved its supplier payments to Adyen.
+```
+
+`--session <id>` keeps one agent session, `--all` the whole ledger, `--json`
+gives the machine-readable report. Packs injected by the session-start and
+prompt hooks are not recorded yet.

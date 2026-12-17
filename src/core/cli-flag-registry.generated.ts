@@ -166,6 +166,7 @@ export const CLI_FLAG_REGISTRY: Record<string, readonly string[]> = {
   'wakeshift': ['--apply', '--brain', '--conversation-id', '--db-url', '--expect', '--harness', '--help', '--json', '--key-stdin', '--max-cost', '--max-usd', '--name', '--non-interactive', '--path', '--privacy-url', '--probe', '--session-key', '--source', '--status', '--terms-url', '--trust', '--url', '--yes'],
   'watch': ['--brain', '--help', '--json', '--max-pages', '--min-confidence', '--source', '--window-turns'],
   'whoknows': ['--add', '--allowed-operations', '--bound-slug-prefixes', '--brain', '--explain', '--federated-read', '--fuzzy', '--help', '--id', '--include-deleted', '--json', '--limit', '--mcp-only', '--no-autopilot-install', '--refresh-operations', '--request-id', '--source', '--sources', '--yes'],
+  'why': ['--all', '--brain', '--help', '--json', '--session', '--since', '--source'],
   'works': ['--accept-pending', '--as', '--background', '--blog-feed', '--brain', '--candidates', '--confirm-owner', '--confirm-public', '--excluded', '--explain', '--file', '--follow', '--format', '--help', '--json', '--keep-pages', '--limit', '--limit-capped', '--match-host', '--no-accept-pending', '--on-existing', '--ownership', '--podcast-feed', '--progress-interval', '--progress-json', '--quiet', '--reason', '--remove-pages', '--resume', '--role', '--room', '--source', '--subtype', '--timeout', '--timings', '--wait', '--youtube-channel', '--youtube-playlist'],
 };
 
@@ -281,5 +282,6 @@ export const CLI_ROUTING_FLAGS: Record<string, readonly string[]> = {
   'wakeshift': ['--brain'],
   'watch': ['--brain', '--source'],
   'whoknows': ['--brain'],
+  'why': ['--brain'],
   'works': ['--brain'],
 };
