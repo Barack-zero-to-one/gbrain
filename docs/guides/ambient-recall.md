@@ -192,7 +192,8 @@ user turn, wrap the injected block in `<gbrain_recall>...</gbrain_recall>` so
 **Say to your agent:** *"Why did you say that? Check gbrain why for this session."*
 
 Every `recall`, `entity`, `context_pack` and `delta` your own agent makes over
-MCP stdio adds one line to a local, owner-only ledger
+MCP stdio, and every session-start pack and per-prompt context the hooks
+deliver through your `gbrain serve`, adds one line to a local, owner-only ledger
 (`integrations/memory-verbs/served.jsonl` under your gbrain home): the verb,
 the session id, and the fact ids and page slugs it returned, never their text.
 `gbrain why` reads it back against the brain and lists first what no longer
@@ -206,5 +207,6 @@ gbrain why --since 2h
 ```
 
 `--session <id>` keeps one agent session, `--all` the whole ledger, `--json`
-gives the machine-readable report. Packs injected by the session-start and
-prompt hooks are not recorded yet.
+gives the machine-readable report. Hook deliveries show as `session_start` and
+`prompt`. On a PGLite brain, stop `gbrain serve` first: like other CLI reads,
+`gbrain why` opens the database itself.

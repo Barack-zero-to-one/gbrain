@@ -186,3 +186,4 @@ describe('servedItems reads ids from every memory verb result', () => {
     expect(servedItems('recall', { facts: [], results: [] })).toBeNull();
   });
 });
+

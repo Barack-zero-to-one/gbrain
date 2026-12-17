@@ -46,6 +46,7 @@ import { attachBrief, briefEnabled, BRIEF_MAX_BYTES, recordBriefDelivered, turnB
 const turnBriefClock = (now = Date.now()): BriefClock => ({ now, stopAt: now + TURN_BRIEF_CUTOFF_MS });
 import { proactiveEligibility } from '../core/eligibility/registry.ts';
 import { makeContextPackIpcHandler } from './context-pack-handler.ts';
+import { recordServedDelivery } from '../core/served/ledger.ts';
 import { logBriefDeliveryFireAndForget, logTurnContextDeliveryFireAndForget } from '../core/context/volunteer-events.ts';
 import { persistenceSocketPathForConfig, startPersistenceIpcServer, type PersistenceIpcProvider, type PersistenceIpcBinding } from '../core/persistence/ipc.ts';
 import { residentPersistenceConfig } from '../core/persistence/local-client.ts';
@@ -355,11 +356,16 @@ export async function bindResolveIpcForServe(
       // so the shipped wiring is unit-testable.
       // Wave 5 D5: a delivered brief (UserPromptSubmit or SessionStart) is
       // ledgered for repeat suppression and logged under channel 'brief'.
+      // gbrain why: what reached the owner's agent goes to the served-memory ledger (ids only; served/ledger.ts).
       onTurnContextDelivered: (result, req) => {
         logTurnContextDeliveryFireAndForget(engine, result, req);
         briefDelivered(engine, defaultSource, result, req.sessionId);
+        recordServedDelivery('prompt', result, req.sessionId, opts.firstSessionLane);
       },
-      onContextPackDelivered: (result, req) => briefDelivered(engine, defaultSource, result, req.sessionId),
+      onContextPackDelivered: (result, req) => {
+        briefDelivered(engine, defaultSource, result, req.sessionId);
+        recordServedDelivery('session_start', result, req.sessionId, opts.firstSessionLane);
+      },
       boundSourceId: defaultSource,
       secret: ipcSecret,
       turnContextBudgetMs,

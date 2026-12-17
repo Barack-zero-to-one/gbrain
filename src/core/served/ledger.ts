@@ -72,8 +72,26 @@ export function servedItems(verb: string, result: unknown): ServedItems | null {
 export function recordServed(verb: string, result: unknown, call: { transport?: string; stdioMember?: string; enforcedMember?: boolean; sessionId?: string; sourceId?: string }): void {
   if (call.transport !== 'stdio' || call.stdioMember || readLogged(currentCallerAccess(), call.enforcedMember)) return;
   const items = servedItems(verb, result);
+  if (items) appendServed({ ts: new Date().toISOString(), verb, ...(call.sessionId ? { session_id: call.sessionId } : {}), source_id: call.sourceId ?? 'default', ...items });
+}
+
+/**
+ * Records what a hook delivery injected (the serve's IPC delivery points, called only once the block reached the
+ * hook): `session_start` for the boundary pack, `prompt` for the per-turn context. Only an owner (or read-only owner)
+ * serve records; a member-bound or HTTP serve never does.
+ */
+export function recordServedDelivery(kind: 'session_start' | 'prompt', result: unknown, sessionId: string | undefined, lane: string | undefined): void {
+  if (lane !== 'owner' && lane !== 'read_only') return;
+  const r = result as { facts?: unknown; entityFacts?: unknown; cards?: unknown; factIds?: unknown; pointers?: unknown; volunteered?: unknown; core?: { pages?: unknown } } | null;
+  if (!r || typeof r !== 'object') return;
+  const items = servedItems('context_pack', { facts: [...rows(r.facts), ...rows(r.factIds).map(id => ({ id }))], entity_facts: r.entityFacts, cards: r.cards,
+    results: [...rows(r.pointers), ...rows(r.volunteered), ...rows(r.core?.pages)] });
   if (!items) return;
-  const event: ServedEvent = { ts: new Date().toISOString(), verb, ...(call.sessionId ? { session_id: call.sessionId } : {}), source_id: call.sourceId ?? 'default', ...items };
+  const source = items.pages[0]?.source_id ?? 'default';
+  appendServed({ ts: new Date().toISOString(), verb: kind, ...(sessionId ? { session_id: sessionId } : {}), source_id: source, ...items });
+}
+
+function appendServed(event: ServedEvent): void {
   const path = servedLedgerPath();
   const write = (async () => {
     try {

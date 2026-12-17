@@ -191,6 +191,8 @@ export interface TurnContextResult {
   volunteered?: VolunteeredPage[];
   /** Hot facts included after budget trimming. */
   factsCount: number;
+  /** turn mode: the ids of those facts (served-memory ledger, served/ledger.ts); absent from older serves. */
+  factIds?: number[];
   degradedReason?: string;
   /** pack mode — entity cards assembled for the standing entities. */
   cards?: EntityCard[];
@@ -492,6 +494,8 @@ export async function assembleTurnContext(
     // pre-budget pool (logging a trimmed-out page would corrupt precision stats).
     volunteered: budget.volunteered,
     factsCount: budget.facts.length,
+    // Ids only (gbrain why's served-memory ledger records them at delivery); the text already rides `text`.
+    factIds: budget.facts.map((f) => f.id),
     ...(budget.degradedReason ? { degradedReason: budget.degradedReason } : {}),
     ...(s6 ? { decide: { recall_needed: s6.meta } } : {}),
     ...(withheldPages.size + withheldFacts ? { suppressed: suppressionSummary(withheldPages.size + withheldFacts) } : {}),
