@@ -80,6 +80,7 @@ import { hookLaneLabel, resolveSeat, seatReasonHint, writeSeatSidecar } from '..
 import { hookSpeakerDecision, type AncestorProcess } from '../core/context/session-speaker.ts';
 import { gateWritebackTurn, WRITEBACK_SKIP_REASONS } from '../core/facts/writeback-gate.ts';
 import { resolveNoiseScrubberConfigFromFile, resolveWritebackConfigFromFile } from '../core/facts/writeback-config.ts';
+import { promiseStopStep } from '../core/facts/promise-stop.ts';
 import { recordCaptureIfOff } from '../core/context/capture-consent.ts';
 import { memorableGateAllowed, recordAndRelayReceipt, redactedToolCallsJson } from '../core/context/hook-heartbeat.ts';
 import { captureSpecFor } from '../core/transcripts/capture-spec.ts';
@@ -1654,6 +1655,11 @@ async function hookStop(io: HookIo): Promise<number> {
       duration_ms: Date.now() - wbT0, ...(wbShadowWouldSkip ? { shadow_would_skip: true } : {}),
     });
   }
+
+  // Memory promise: "I'll remember" with no write this turn blocks the stop once (zero LLM, same consent gate).
+  const pt0 = Date.now(), pr = promiseStopStep(j, { transcriptRoot: io.transcriptRoot, cwd: io.cwd });
+  if (pr?.block) write(io, pr.block);
+  if (pr) await writeHeartbeat(io, { ts: new Date().toISOString(), event: 'promise-check', outcome: pr.reason === 'promise_error' ? 'degraded' : 'ok', reason: pr.reason, duration_ms: Date.now() - pt0 });
 
   // Per-turn durability push [D3/D17/D20] — its own try/deadline so the
   // buffer append above and the heartbeat below are never at risk.

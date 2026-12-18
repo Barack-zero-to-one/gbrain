@@ -416,6 +416,33 @@ them once only when the text is identical, and search can return both.
 did automatic capture skip this week?"* (the agent runs `gbrain doctor --json`
 and reads `memory_writeback`).
 
+## Promises are kept
+
+When the agent tells you "I'll remember that" (or "I'll keep that in mind",
+"je m'en souviendrai", "je retiens") and that same turn wrote nothing to the
+brain, the Claude Code Stop hook does not let the turn end there. It answers
+Claude Code with a block decision whose reason tells the agent to call
+`capture` now, with a dated slug such as `inbox/2026-12-18-remember-that-acme-example-pays-by-card`
+(the local day, then the first words of your message), and to tell you where
+the note was saved. The agent writes the note, then stops.
+
+The check is deterministic and makes no model call: it only compares the
+agent's own words with the write calls of the same turn (`remember`,
+`capture`, `put_page`, `put_pages`, `append_page`, `edit_page`, or
+`gbrain remember|capture|put` run through a shell). A failed write does not
+count. A bare "noted" is not a promise, and a promise quoted in code is
+ignored. It runs only when `memory.auto_writeback` is on, and it never blocks
+twice in a row: if the agent still has not written after the first block,
+the stop goes through and the heartbeat records `promise_unkept`.
+
+Every Stop leaves one `promise-check` heartbeat with a code, never text:
+`promise_blocked`, `promise_kept`, `no_promise`, `promise_unkept`, or a
+transcript code when the transcript could not be read.
+
+**Say to your agent:** *"Remember that acme-example pays by card."* If the
+agent answers with a promise and no write, it saves the note under
+`inbox/<today>-...` before it stops, and tells you the path.
+
 ## Per-harness reality (honest limitations)
 
 | Harness | Real-time contract | Backstop |
