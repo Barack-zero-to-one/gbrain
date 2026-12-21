@@ -1,0 +1,72 @@
+name: proof-killed-child-policy
+on:
+  push:
+    branches: [proof/killed-child-applies-on-child-fail]
+permissions:
+  contents: read
+jobs:
+  bun:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: 1.4.4
+      - run: bun install --frozen-lockfile --ignore-scripts
+      - name: Typecheck
+        run: bun run typecheck
+      - name: Branch suites
+        run: |
+          set -euo pipefail
+          for t in queue-killed-child-policy queue-stall-parent-unblock queue-child-done minion-fail-parent-clears-lock minions-lease-beacon-sweeps-7261 minion-paid-jobs-abort-and-timeouts.serial minions; do
+            bun test test/$t.test.ts --timeout 60000
+          done
+      - name: Discrimination, master queue.ts with the new tests
+        run: |
+          git fetch --no-tags https://github.com/garrytan/gbrain.git 24a726082b61d43e3243f7ec1d6816cb452d0ba8
+          base=$(git merge-base HEAD FETCH_HEAD)
+          git checkout "$base" -- src/core/minions/queue.ts
+          set +e
+          bun test test/queue-killed-child-policy.test.ts --timeout 60000 > base.log 2>&1
+          set -e
+          cat base.log
+          grep -E "^ *[0-9]+ (pass|fail)$" base.log
+          test "$(grep -c '^(fail)' base.log)" = "9"
+  rust:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+      - name: Toolchain
+        run: |
+          channel="$(sed -n 's/^channel = "\(.*\)"$/\1/p' rust/rust-toolchain.toml)"
+          rustup toolchain install "$channel" --profile minimal --component clippy --component rustfmt
+          rustup default "$channel"
+      - name: Format
+        working-directory: rust
+        run: cargo fmt --check
+      - name: Clippy (store)
+        working-directory: rust
+        run: cargo clippy -p gbrain-store --all-targets --all-features --locked -- -D warnings
+      - name: Test the store's job suites and unit tests
+        working-directory: rust
+        env:
+          CARGO_PROFILE_TEST_DEBUG: "0"
+        run: |
+          cargo test -p gbrain-store --locked --lib --test jobs --test jobs_slice2 --test jobs_health --test multi_writer_conformance -- --color=never
+      - name: Discrimination, master Rust store with the new test
+        working-directory: rust
+        run: |
+          git fetch --no-tags https://github.com/garrytan/gbrain.git 24a726082b61d43e3243f7ec1d6816cb452d0ba8
+          base=$(git merge-base HEAD FETCH_HEAD)
+          git checkout "$base" -- crates/gbrain-store/src/jobs.rs crates/gbrain-store/src/jobs/sweeps.rs
+          set +e
+          CARGO_PROFILE_TEST_DEBUG=0 cargo test -p gbrain-store --locked --test jobs_slice2 a_killed_child_applies -- --color=never > base.log 2>&1
+          rc=$?
+          set -e
+          cat base.log
+          test "$rc" != "0"
+          grep -q "a_killed_child_applies_its_on_child_fail_policy_like_fail_job ... FAILED" base.log
