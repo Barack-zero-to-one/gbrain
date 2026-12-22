@@ -1,0 +1,54 @@
+name: proof-windows-case-only-rename
+on:
+  push:
+    branches: [proof/windows-case-only-rename-sync]
+permissions:
+  contents: read
+jobs:
+  typecheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: 1.4.4
+      - run: bun install --frozen-lockfile --ignore-scripts
+      - run: bun run typecheck
+  suites:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: 1.4.4
+      - run: bun install --frozen-lockfile --ignore-scripts
+      - run: git config --global user.email proof@example.com && git config --global user.name proof
+      - name: Fixed branch
+        run: |
+          set +e
+          for t in sync-origin-case-fold persistence-managed-lifecycle persistence-sync-origin-native origin-twins-6948 sync-origin-live-wins-6517 sync-origin-markers-6712 sync-uncommitted-origin-7130 pages-source-lower-path-index; do
+            bun test test/$t.test.ts --timeout 300000 > fixed-$t.log 2>&1; echo "$t rc=$?"; grep -E '^\(fail\)| pass$| fail$' fixed-$t.log
+          done
+      - name: Master sync-origin.ts with the same tests
+        run: |
+          git fetch --no-tags https://github.com/garrytan/gbrain.git 5599c940399403f985122ebb6d54e0f1ffd894c1
+          git checkout 5599c940399403f985122ebb6d54e0f1ffd894c1 -- src/core/persistence/sync-origin.ts
+          set +e
+          for t in sync-origin-case-fold persistence-managed-lifecycle; do
+            bun test test/$t.test.ts --timeout 300000 > base-$t.log 2>&1; echo "$t rc=$?"; grep -E '^\(fail\)| pass$| fail$' base-$t.log
+          done
+      - name: Upload logs
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: logs-${{ matrix.os }}
+          path: '*.log'
