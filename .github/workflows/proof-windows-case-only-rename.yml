@@ -43,7 +43,7 @@ jobs:
           git fetch --no-tags https://github.com/garrytan/gbrain.git 5599c940399403f985122ebb6d54e0f1ffd894c1
           git checkout 5599c940399403f985122ebb6d54e0f1ffd894c1 -- src/core/persistence/sync-origin.ts
           set +e
-          for t in sync-origin-case-fold persistence-managed-lifecycle; do
+          for t in sync-origin-case-fold persistence-managed-lifecycle sync-origin-markers-6712 sync-uncommitted-origin-7130; do
             bun test test/$t.test.ts --timeout 300000 > base-$t.log 2>&1; echo "$t rc=$?"; grep -E '^\(fail\)| pass$| fail$' base-$t.log
           done
       - name: Upload logs
