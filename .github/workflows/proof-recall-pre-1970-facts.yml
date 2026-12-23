@@ -1,0 +1,50 @@
+name: proof-recall-pre-1970-facts
+on:
+  push:
+    branches: [proof/recall-pre-1970-facts]
+permissions:
+  contents: read
+jobs:
+  typecheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: 1.4.4
+      - run: bun install --frozen-lockfile --ignore-scripts
+      - run: bun run typecheck
+  suites:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: 1.4.4
+      - run: bun install --frozen-lockfile --ignore-scripts
+      - run: git config --global user.email proof@example.com && git config --global user.name proof
+      - name: Fixed branch
+        run: |
+          set +e
+          for t in recall-pre-1970-facts ambient-recall facts-recall-event-time-op facts-recall-since-composition facts-recall-render facts-recall-audit-rows federated-local-reads-12126 facts-unknown-event-date-10288 facts-valid-from-context.serial engine-parity/facts entity-resolve facts-engine facts-multi-tenant context-pack-fact-traceability facts/rule-resolution claim-conflicts; do bun test test/$t.test.ts --timeout 120000 > fixed-${t//\//_}.log 2>&1; echo "$t rc=$?"; grep -E '^\(fail\)| pass$| fail$' fixed-${t//\//_}.log; done
+      - name: Master recall callers with the same tests
+        run: |
+          git fetch --no-tags https://github.com/garrytan/gbrain.git 2f137b9dc749ab196c99c126b4fce897957abcab
+          git checkout 2f137b9dc749ab196c99c126b4fce897957abcab -- src/core/ops/facts.ts src/commands/recall-local-federated.ts
+          set +e
+          for t in recall-pre-1970-facts ambient-recall facts-recall-event-time-op facts-recall-since-composition facts-recall-render facts-recall-audit-rows federated-local-reads-12126 facts-unknown-event-date-10288 facts-valid-from-context.serial engine-parity/facts entity-resolve facts-engine facts-multi-tenant context-pack-fact-traceability facts/rule-resolution claim-conflicts; do bun test test/$t.test.ts --timeout 120000 > base-${t//\//_}.log 2>&1; echo "$t rc=$?"; grep -E '^\(fail\)| pass$| fail$' base-${t//\//_}.log; done
+      - name: Upload logs
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: logs-${{ matrix.os }}
+          path: '*.log'
