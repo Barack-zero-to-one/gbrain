@@ -1,0 +1,50 @@
+name: proof-claims-check-number-sign
+on:
+  push:
+    branches: [proof/claims-check-number-sign]
+permissions:
+  contents: read
+jobs:
+  typecheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: 1.4.4
+      - run: bun install --frozen-lockfile --ignore-scripts
+      - run: bun run typecheck
+  suites:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: 1.4.4
+      - run: bun install --frozen-lockfile --ignore-scripts
+      - run: git config --global user.email proof@example.com && git config --global user.name proof
+      - name: Fixed branch
+        run: |
+          set +e
+          for t in claims-check-number-sign precedence-claims-c3 guest-notes-contract operations-coverage-ledger operations-source-isolation-matrix privacy-boundary-fuzz remote-privacy-sweep retrieval-op-redaction; do bun test test/$t.test.ts --timeout 120000 > fixed-${t//\//_}.log 2>&1; echo "$t rc=$?"; grep -E '^\(fail\)| pass$| fail$' fixed-${t//\//_}.log; done
+      - name: Master check.ts with the same tests
+        run: |
+          git fetch --no-tags https://github.com/garrytan/gbrain.git 438397529ebfcbaf5b725490a7f5c462e3c425c6
+          git checkout 438397529ebfcbaf5b725490a7f5c462e3c425c6 -- src/core/claims/check.ts
+          set +e
+          for t in claims-check-number-sign precedence-claims-c3 guest-notes-contract operations-coverage-ledger operations-source-isolation-matrix privacy-boundary-fuzz remote-privacy-sweep retrieval-op-redaction; do bun test test/$t.test.ts --timeout 120000 > base-${t//\//_}.log 2>&1; echo "$t rc=$?"; grep -E '^\(fail\)| pass$| fail$' base-${t//\//_}.log; done
+      - name: Upload logs
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: logs-${{ matrix.os }}
+          path: '*.log'
